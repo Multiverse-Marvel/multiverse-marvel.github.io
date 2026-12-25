@@ -80,7 +80,7 @@ function progress(){const t=[...new Set(Object.values(tabs[tab]).join(';').split
 function setArt(t,blob){art[norm(t)]=URL.createObjectURL(blob)}
 function save(t,f){setArt(t,f);try{db.transaction('p','readwrite').objectStore('p').put(f,norm(t))}catch(e){$('msg').textContent='Poster shown, but this browser could not save it.'}}
 // Paste your TMDB API key between the quotes
-const TMDB_KEY='';
+const TMDB_KEY='342524a01749d1117d481f4331119d95';
 const cache={};
 function tmdb(t,y,p){if(!TMDB_KEY)return;const q=t.replace(/ Season \d| \(\d+\)/,''),k=lang+t;
  cache[k]??=fetch(`https://api.themoviedb.org/3/search/${y=='Series'?'tv':'movie'}?api_key=${TMDB_KEY}&language=${say('en-US','es-MX')}&query=${encodeURIComponent(q)}${+y?'&year='+y:''}`).then(r=>r.json()).then(j=>j.results?.[0]?.poster_path).catch(()=>null);
