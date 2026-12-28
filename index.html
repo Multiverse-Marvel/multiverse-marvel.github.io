@@ -63,17 +63,20 @@ dialog.movie{width:100vw;max-width:100vw;height:100%;max-height:100%;border:0;pa
 .tva .bg{background:repeating-linear-gradient(115deg,transparent 0 60px,var(--a) 62px,transparent 66px)}
 .story{position:relative;max-width:560px;margin:auto;padding:24px}.story section{min-height:45vh;opacity:0;transform:translateY(50px);transition:.8s}.story section.in{opacity:1;transform:none}
 .story h2{font-size:clamp(40px,11vw,76px);line-height:1.1}.story img{width:min(70%,260px)}.story button{margin:4px}
+.c .p{box-shadow:0 0 0 1px #fff2}.c:hover .p{box-shadow:0 0 28px var(--red)}.tl .c:hover:before{height:7px;box-shadow:0 0 12px var(--gold)}
+.tag{font:600 12px Barlow,sans-serif;color:var(--gold);text-transform:uppercase;margin-bottom:4px}.cd{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.cd div{border:1px solid #fff5;padding:10px 18px;background:#0007}.cd b{display:block;font:30px Anton,sans-serif}
+.hero{background:var(--card);padding:14px;margin:10px 0;border-left:5px solid var(--red)}.hero summary{font:24px Anton,sans-serif;cursor:pointer}.hero button{margin:4px;min-height:44px}
 </style></head><body>
 <div class="wipe" id="intro"></div><div class="wipe" id="wipe"></div>
-<div id="hero" style="position:relative"><div class="fx"></div><h2>Road to Secret Wars</h2><p id="intro2"></p><p id="count2"></p><button class="btn" id="enter"></button><small>v3.0</small></div>
+<div id="hero" style="position:relative"><div class="fx"></div><h2>Road to Secret Wars</h2><p id="intro2"></p><div class="cd" id="cd"></div><button class="btn" id="enter"></button><small>v4.0</small></div>
 <header id="start"><button id="lang" style="float:right"></button><h1 style="clear:both">The Sacred Timeline</h1>
 <div class="bar"><i id="fill"></i></div><p id="count"></p>
 <p style="margin-top:10px"><label class="btn"><span id="add">Add posters</span><input type="file" id="bulk" accept="image/*" multiple></label></p>
 <p id="msg" style="color:var(--mute);font-size:14px;margin-top:8px">Name each image after its movie, like “Iron Man.jpg”.</p></header>
 <div style="max-width:1100px;margin:auto;padding:0 16px" class="tools">
 <input type="search" id="q"><select id="type"></select><select id="state"></select>
-<button id="future"></button><button id="exp"></button><label class="btn"><span id="imp"></span><input type="file" id="file" accept=".json"></label></div>
-<dialog id="dlg"></dialog><nav id="nav"></nav><main id="main"></main><p style="text-align:center;font-size:13px">v3.0</p><footer style="max-width:1100px;margin:auto;padding:16px;font-size:13px;color:var(--mute)">This product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
+<select id="order"></select><select id="phase"></select><button id="future"></button><button id="exp"></button><label class="btn"><span id="imp"></span><input type="file" id="file" accept=".json"></label></div>
+<dialog id="dlg"></dialog><nav id="nav"></nav><main id="main"></main><p style="text-align:center;font-size:13px">v4.0</p><footer style="max-width:1100px;margin:auto;padding:16px;font-size:13px;color:var(--mute)">This product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
 <script>
 // Format: Title|year, separated by ";". A leading ? means optional.
 const L=s=>s.split(';');
@@ -97,7 +100,7 @@ const ES={"Essentials":"Imprescindibles","Watch order":"Orden para verlas","All 
 let lang='en';try{lang=localStorage.getItem('lang')||'en'}catch(e){}
 const tr=s=>lang=='es'&&ES[s]||s,say=(en,es)=>lang=='es'?es:en;
 // Add new tabs here
-const tabs={"Timeline":{},"Essentials":{},"Watch order":order,"All movies":all};
+const tabs={"Timeline":{},"Heroes":{},"Essentials":{},"Watch order":order,"All movies":all};
 
 const timeline={"Before the Avengers":"Captain America: The First Avenger|2011;Captain Marvel|2019;Iron Man|2008;Iron Man 2|2010;The Incredible Hulk|2008;Thor|2011;The Avengers|2012",
 "Infinity Saga":"Thor: The Dark World|2013;Iron Man 3|2013;Captain America: The Winter Soldier|2014;Guardians of the Galaxy|2014;Guardians of the Galaxy Vol. 2|2017;Avengers: Age of Ultron|2015;Ant-Man|2015;Captain America: Civil War|2016;Black Widow|2021;Black Panther|2018;Spider-Man: Homecoming|2017;Doctor Strange|2016;Thor: Ragnarok|2017;Ant-Man and the Wasp|2018;Avengers: Infinity War|2018;Avengers: Endgame|2019",
@@ -109,14 +112,33 @@ const essentialTabs={"Must watch":"Iron Man|2008;The Avengers|2012;Captain Ameri
 "Multiverse essentials":"Spider-Man: No Way Home|2021;Doctor Strange in the Multiverse of Madness|2022;Deadpool & Wolverine|2024;X-Men|2000;X2|2003",
 "Highly recommended":"Captain America: The Winter Soldier|2014;Guardians of the Galaxy|2014;Avengers: Age of Ultron|2015;Doctor Strange|2016;Thor: Ragnarok|2017;WandaVision|Series;Guardians of the Galaxy Vol. 3|2023",
 "Optional":"?Eternals|2021;?Moon Knight|Series;?Secret Invasion|Series;?Echo|Series"};
-Object.assign(ES,{"Timeline":"Cronología","Before the Avengers":"Antes de los Vengadores","Infinity Saga":"Saga del Infinito","Multiverse Saga":"Saga del Multiverso","Road to Secret Wars":"Camino a Secret Wars","Must watch":"Obligatorias","Multiverse essentials":"Claves del multiverso","Highly recommended":"Muy recomendadas","Optional":"Opcionales"});
+Object.assign(ES,{"Timeline":"Cronología","Heroes":"Héroes","Before the Avengers":"Antes de los Vengadores","Infinity Saga":"Saga del Infinito","Multiverse Saga":"Saga del Multiverso","Road to Secret Wars":"Camino a Secret Wars","Must watch":"Obligatorias","Multiverse essentials":"Claves del multiverso","Highly recommended":"Muy recomendadas","Optional":"Opcionales"});
+// Release dates (YYMMDD), same order as the timeline lists
+const DATES=[110722,190308,80502,100507,80613,110506,120504, 131108,130503,140404,140801,170505,150501,150717,160506,210709,180216,170707,161104,171103,180706,180427,190426, 210609,231005,210115,210903,210319,190702,211105,211217,220506,211124,220330,221111,240109,220608,220708,221125,230217,230505,230621,231110, 240726,240918,250214,250502,250725,260127,260731,261218,271217];
+const DATE={};Object.values(timeline).join(';').split(';').forEach((x,i)=>DATE[x.split('|')[0]]=DATES[i]);
+const phase=t=>{const d=DATE[t];return!d?0:d<130000?1:d<160000?2:d<200000?3:d<230000?4:d<250700?5:6};
+const byRelease=()=>{const g={};Object.values(timeline).join(';').split(';').sort((a,b)=>DATE[a.split('|')[0]]-DATE[b.split('|')[0]]).forEach(x=>{const k='Phase '+phase(x.split('|')[0]);g[k]=(g[k]?g[k]+';':'')+x});return g};
+const groups=()=>tab=='Timeline'&&$('order').value=='r'?byRelease():tabs[tab];
+const HEROES=[["Iron Man","MCU","Tony Stark, the genius in the armor.","El genio de la armadura.","Iron Man,Iron Man 2,The Avengers,Iron Man 3,Avengers: Age of Ultron,Captain America: Civil War,Spider-Man: Homecoming,Avengers: Infinity War,Avengers: Endgame"],
+["Captain America","MCU","Steve Rogers, the first Avenger.","El primer vengador.","Captain America: The First Avenger,The Avengers,Captain America: The Winter Soldier,Avengers: Age of Ultron,Captain America: Civil War,Avengers: Infinity War,Avengers: Endgame"],
+["Thor","MCU","God of Thunder from Asgard.","Dios del Trueno de Asgard.","Thor,The Avengers,Thor: The Dark World,Avengers: Age of Ultron,Thor: Ragnarok,Avengers: Infinity War,Avengers: Endgame,Thor: Love and Thunder,Avengers: Doomsday"],
+["Hulk","MCU","Bruce Banner’s other side.","El otro lado de Bruce Banner.","The Incredible Hulk,The Avengers,Avengers: Age of Ultron,Thor: Ragnarok,Avengers: Infinity War,Avengers: Endgame"],
+["Spider-Man","MCU","Peter Parker, the young hero from Queens.","El joven héroe de Queens.","Captain America: Civil War,Spider-Man: Homecoming,Avengers: Infinity War,Avengers: Endgame,Spider-Man: Far From Home,Spider-Man: No Way Home,Spider-Man: Brand New Day"],
+["Doctor Strange","MCU","Surgeon turned sorcerer.","De cirujano a hechicero.","Doctor Strange,Thor: Ragnarok,Avengers: Infinity War,Avengers: Endgame,Spider-Man: No Way Home,Doctor Strange in the Multiverse of Madness"],
+["Loki","MCU","Thor’s brother and the god of mischief.","Hermano de Thor y dios del engaño.","Thor,The Avengers,Thor: The Dark World,Thor: Ragnarok,Avengers: Infinity War,Loki Season 1,Loki Season 2,Avengers: Doomsday"],
+["Wolverine","X-Men","A mutant with claws and a healing factor.","Un mutante con garras y poder de curación.","X-Men,X2,X-Men: The Last Stand,X-Men Origins: Wolverine,The Wolverine,X-Men: Days of Future Past,Logan,Deadpool & Wolverine"],
+["Deadpool","X-Men","The mercenary who breaks the fourth wall.","El mercenario que rompe la cuarta pared.","X-Men Origins: Wolverine,Deadpool,Deadpool 2,Deadpool & Wolverine"],
+["Fantastic Four","MCU multiverse","Marvel’s first family.","La primera familia de Marvel.","The Fantastic Four: First Steps,Avengers: Doomsday"],
+["Doctor Doom","MCU multiverse","Victor Von Doom, the villain of Doomsday.","Victor Von Doom, el villano de Doomsday.","The Fantastic Four: First Steps,Avengers: Doomsday"]];
+function heroes(){const q=norm($('q').value);for(const[n,u,en,es,list]of HEROES){if(!norm(n).includes(q))continue;const d=document.createElement('details');d.className='hero';d.innerHTML='<summary></summary><p></p>';d.children[0].textContent=`${n} · ${u}`;d.children[1].textContent=say(en,es);
+ list.split(',').forEach(t=>{const b=document.createElement('button');b.textContent=(seen[t]?'✓ ':'')+tr(t);b.onclick=()=>open_(t,(DATE[t]&&Object.values(timeline).join(';').includes(t+'|Series'))?'Series':DATE[t]?String(2000+Math.floor(DATE[t]/1e4)):'');d.append(b)});$('main').append(d)}}
 const $=id=>document.getElementById(id),norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
 let seen={};try{seen=JSON.parse(localStorage.getItem('seen'))||{}}catch(e){}
 tabs.Essentials=essentialTabs;tabs.Timeline=timeline;
 let tab="Timeline",db,art={},hide=false;
 const ready=new Promise(res=>{try{const r=indexedDB.open('posters',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const c=e.target;c.classList.add('in');io.unobserve(c);c.load()}}));
-const titles=()=>[...new Set(Object.values(tabs[tab]).join(';').split(';').map(x=>x.replace('?','').split('|')[0]))];
+const titles=()=>[...new Set(Object.values(tab=="Heroes"?timeline:groups()).join(';').split(';').map(x=>x.replace('?','').split('|')[0]))];
 function progress(){const t=titles().filter(x=>x!="Avengers: Secret Wars"),n=t.filter(x=>seen[x]).length;$('fill').style.width=n/t.length*100+'%';$('count').textContent=say(`${n} of ${t.length} watched, ${t.length-n} left (${Math.round(n/t.length*100)}%)`,`${n} de ${t.length} vistas, faltan ${t.length-n} (${Math.round(n/t.length*100)}%)`)}
 function setArt(k,blob){if(art[k])URL.revokeObjectURL(art[k]);if(blob)art[k]=URL.createObjectURL(blob);else delete art[k]}
 async function save(t,f){const k=norm(t);if(f&&!f.type.startsWith('image/')){$('msg').textContent=say('That file is not an image.','Ese archivo no es una imagen.');return}
@@ -144,8 +166,8 @@ const particles=(el,n)=>{for(let i=0;i<n;i++){const p=document.createElement('i'
 async function open_(t,y){const d=$('dlg'),th=THEMES.find(x=>x[0].test(t))||[0,`hsl(${[...t].reduce((a,c)=>a+c.charCodeAt(0)*7,0)%360} 70% 38%)`];
  d.className='movie '+(th[2]||'');d.style.setProperty('--a',th[1]);
  d.innerHTML='<div class="bg"><div class="fx"></div></div><div class="story"><button class="btn back"></button><section><h2></h2><p class="why"></p></section><section class="info"></section><section><p class="ov"></p><p class="cast"></p></section><section class="nav"></section></div>';
- const q=c=>d.querySelector(c),list=Object.values(timeline).join(';').split(';').map(x=>x.split('|')),at=list.findIndex(x=>x[0]==t);
- particles(q('.fx'),24);q('h2').textContent=tr(t);q('.why').textContent=why(t);
+ const q=c=>d.querySelector(c),list=Object.values($('order').value=='r'?byRelease():timeline).join(';').split(';').map(x=>x.split('|')),at=list.findIndex(x=>x[0]==t);
+ particles(q('.fx'),24);q('h2').textContent=tr(t);if(phase(t)){const k=document.createElement('p');k.textContent=`${say('Phase','Fase')} ${phase(t)} · ${/Fantastic/.test(t)?say('MCU multiverse','Multiverso del UCM'):'MCU'}`;q('h2').after(k)}q('.why').textContent=why(t);
  q('.back').textContent=say('← Back','← Volver');q('.back').onclick=()=>d.close();
  const btn=(label,fn)=>{const b=document.createElement('button');b.className='btn';b.textContent=label;b.onclick=fn;q('.nav').append(b)};
  if(at>=0){q('.nav').append(say(`Story position ${at+1} of ${list.length} (approximate)`,`Posición en la historia: ${at+1} de ${list.length} (aproximada)`),document.createElement('br'))}
@@ -159,11 +181,12 @@ async function open_(t,y){const d=$('dlg'),th=THEMES.find(x=>x[0].test(t))||[0,`
  const p=document.createElement('p');p.textContent=m?[m.release_date||m.first_air_date,m.runtime?m.runtime+' min':'',m.genres?.map(g=>g.name).join(', ')].filter(Boolean).join(' · '):say('No details available.','No hay detalles disponibles.');q('.info').append(p);
  q('.ov').textContent=m?.overview||'';const c=m?.credits?.cast?.slice(0,6).map(a=>a.character).filter(Boolean);q('.cast').textContent=c?.length?say('Characters: ','Personajes: ')+c.join(', '):''}
 function render(){
- $('main').innerHTML='';const q=norm($('q').value),ty=$('type').value,st=$('state').value;
- for(const[name,list]of Object.entries(tabs[tab])){
+ $('main').innerHTML='';const q=norm($('q').value),ty=$('type').value,st=$('state').value,ph=+$('phase').value;let num=0;
+ $('order').hidden=$('phase').hidden=tab!='Timeline';if(tab=='Heroes'){heroes();progress();return}
+ for(const[name,list]of Object.entries(groups())){
   const g=document.createElement('div');g.className='grid'+(tab=='Timeline'?' tl':'');let total=0,done=0;
   list.split(';').forEach(raw=>{
-   const opt=raw[0]=='?',[t,y]=raw.replace('?','').split('|'),soon=t=="Avengers: Secret Wars";total+=!soon;done+=!!seen[t];
+   const opt=raw[0]=='?',[t,y]=raw.replace('?','').split('|'),soon=t=="Avengers: Secret Wars";total+=!soon;done+=!!seen[t];const no=++num;if(tab=='Timeline'&&ph&&phase(t)!=ph)return;
    if(soon&&hide||!norm(t+tr(t)).includes(q)||ty&&(ty=='s')!=(y=='Series')||st&&(st=='w')!=!!seen[t])return;
    const d=document.createElement('article');d.className='c'+(seen[t]?' seen':'');
    d.innerHTML=`<button class="p" style="--h:${[...t].reduce((a,c)=>a+c.charCodeAt(0)*7,0)%360}"><b></b><span class="stamp">${say('Seen','Vista')}</span></button><div class="meta"><span>${soon?say('Coming 2027','Llega en 2027'):y=='Series'?say(y,'Serie'):y=='Special'?say(y,'Especial'):y}${opt?say(', optional',', opcional'):''}</span><label>${say('Poster','Póster')}<input type="file" accept="image/*"></label></div><button class="w" style="width:100%;min-height:44px"></button>`;
@@ -172,22 +195,26 @@ function render(){
    d.load=()=>{if(art[norm(t)])show(art[norm(t)]);else if(TMDB_KEY)info(t,y).then(m=>m?.poster_path&&show(m.poster_path))};
    p.onclick=()=>open_(t,y);w.textContent=seen[t]?say('✓ Watched','✓ Vista'):say('Mark watched','Marcar vista');w.disabled=soon;w.onclick=()=>mark(t);
    d.querySelector('input').onchange=e=>e.target.files[0]&&save(t,e.target.files[0]);
-   if(tab=='Essentials'&&why(t)){const n=document.createElement('p');n.className='why';n.textContent=why(t);d.append(n)}g.append(d);io.observe(d)});
+   if(tab=='Timeline'){const k=document.createElement('div');k.className='tag';k.textContent=`#${no} · ${say('Phase','Fase')} ${phase(t)} · ${y=='Series'?say('Series','Serie'):y=='Special'?say('Special','Especial'):say('Movie','Película')}`;d.prepend(k)}if(tab=='Essentials'&&why(t)){const n=document.createElement('p');n.className='why';n.textContent=why(t);d.append(n)}g.append(d);io.observe(d)});
   if(g.children.length){const s=document.createElement('details'),h=document.createElement('summary');s.open=true;h.innerHTML='<h2 style="display:inline-block"></h2>';h.firstChild.textContent=`${tr(name)} · ${done}/${total}`;s.append(h,g);$('main').append(s)}
  }
  if(!$('main').children.length)$('main').textContent=say('Nothing matches. Clear the search or filters.','No hay resultados. Borra la búsqueda o los filtros.');
  progress();
 }
-function words(){document.documentElement.lang=lang;$('lang').textContent=say('Español','English');$('add').textContent=say('Add posters','Agregar pósters');$('msg').textContent='';
- const opts=(id,a)=>{const v=$(id).value;$(id).innerHTML=a.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');$(id).value=v;$(id).setAttribute('aria-label',a[0][1])};
- opts('type',[['',say('Movies and series','Películas y series')],['m',say('Movies','Películas')],['s',say('Series','Series')]]);
+function words(){ const opts=(id,a)=>{const v=$(id).value;$(id).innerHTML=a.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');$(id).value=v;$(id).setAttribute('aria-label',a[0][1])};
+ document.documentElement.lang=lang;$('lang').textContent=say('Español','English');$('add').textContent=say('Add posters','Agregar pósters');$('msg').textContent='';
+opts('type',[['',say('Movies and series','Películas y series')],['m',say('Movies','Películas')],['s',say('Series','Series')]]);
  opts('state',[['',say('Watched or not','Vistas y no vistas')],['w',say('Watched','Vistas')],['u',say('Unwatched','No vistas')]]);
  $('q').placeholder=say('Search','Buscar');$('q').setAttribute('aria-label',$('q').placeholder);
  $('future').textContent=hide?say('Show upcoming','Mostrar estrenos futuros'):say('Hide upcoming','Ocultar estrenos futuros');
  $('exp').textContent=say('Export progress','Exportar progreso');$('imp').textContent=say('Import progress','Importar progreso');
- const left=Math.max(0,Math.ceil((new Date(2027,11,17)-Date.now())/864e5));$('intro2').textContent=say('Your journey through the Marvel Multiverse.','Tu viaje por el Multiverso de Marvel.');$('count2').textContent=say(`${left} days until Avengers: Secret Wars (Dec 17, 2027)`,`Faltan ${left} días para Avengers: Secret Wars (17 dic 2027)`);$('enter').textContent=say('Enter the Multiverse','Entrar al Multiverso');
+ $('intro2').textContent=say('Your journey through the Marvel Multiverse.','Tu viaje por el Multiverso de Marvel.');
+ $('cd').innerHTML=[['Avengers: Doomsday',new Date(2026,11,18)],['Avengers: Secret Wars',new Date(2027,11,17)]].map(([n,d])=>{const x=Math.ceil((d-Date.now())/864e5);return`<div>${n}<b>${x>0?x+say(' days',' días'):say('Out now','Ya en cines')}</b>${d.toLocaleDateString(lang,{dateStyle:'medium'})}</div>`}).join('');
+ opts('order',[['',say('Story order (approx.)','Orden de la historia (aprox.)')],['r',say('Release order','Orden de estreno')]]);
+ opts('phase',[['',say('All phases','Todas las fases')],...[1,2,3,4,5,6].map(n=>[n,say('Phase ','Fase ')+n])]);
+ $('enter').textContent=say('Enter the Multiverse','Entrar al Multiverso');
  [...$('nav').children].forEach(b=>b.textContent=tr(b.dataset.k));render()}
-$('q').oninput=$('type').onchange=$('state').onchange=render;
+$('q').oninput=$('order').onchange=$('phase').onchange=$('type').onchange=$('state').onchange=render;
 $('future').onclick=()=>{hide=!hide;words()};
 $('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({seen})]));a.download='marvel-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 $('file').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text()).seen;if(!d||Array.isArray(d)||!Object.values(d).every(v=>typeof v=='boolean'))throw 0;seen=d;localStorage.setItem('seen',JSON.stringify(d));render()}catch(x){$('msg').textContent=say('That is not a valid progress file.','Ese no es un archivo de progreso válido.')}e.target.value=''};
