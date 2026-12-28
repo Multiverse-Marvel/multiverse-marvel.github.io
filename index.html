@@ -1,7 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Road to Secret Wars</title>
+<title>Road to Secret Wars — The Sacred Timeline</title>
+<meta name="description" content="Marvel movie and series checklist with watch order, in English and Spanish. Track your way to Avengers: Secret Wars.">
+<meta property="og:title" content="Road to Secret Wars — The Sacred Timeline"><meta property="og:description" content="Track every Marvel movie on the way to Secret Wars."><meta property="og:type" content="website"><meta property="og:url" content="https://multiverse-marvel.github.io/">
 <meta name="claude:search" content="A Marvel movie watchlist and checklist. Browse an essentials list, a full watch order and every movie, tick off what you have seen, switch between English and Spanish and add your own poster images. Dark cinematic comic look with animations.">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -40,13 +42,21 @@ nav button[aria-pressed=true]{background:var(--red);color:#fff}
 @keyframes slam{from{opacity:0;transform:scale(2.2)}}
 input[type=file]{display:none}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.tools>*{min-height:44px}
+input[type=search],select{font:16px Barlow,sans-serif;color:var(--ink);background:var(--card);border:0;padding:8px}
+:focus-visible{outline:3px solid var(--gold)}
+dialog{margin:auto;width:min(92vw,460px);max-height:88vh;background:var(--card);color:var(--ink);border:2px solid var(--red);padding:18px}
+dialog::backdrop{background:#000b}dialog img{width:150px;display:block}dialog p{margin:8px 0}
 </style></head><body>
 <div class="wipe" id="intro"></div><div class="wipe" id="wipe"></div>
 <header><button id="lang" style="float:right"></button><h1 style="clear:both">The Sacred Timeline</h1>
 <div class="bar"><i id="fill"></i></div><p id="count"></p>
 <p style="margin-top:10px"><label class="btn"><span id="add">Add posters</span><input type="file" id="bulk" accept="image/*" multiple></label></p>
 <p id="msg" style="color:var(--mute);font-size:14px;margin-top:8px">Name each image after its movie, like “Iron Man.jpg”.</p></header>
-<nav id="nav"></nav><main id="main"></main><footer style="max-width:1100px;margin:auto;padding:16px;font-size:13px;color:var(--mute)">This product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
+<div style="max-width:1100px;margin:auto;padding:0 16px" class="tools">
+<input type="search" id="q"><select id="type"></select><select id="state"></select>
+<button id="future"></button><button id="exp"></button><label class="btn"><span id="imp"></span><input type="file" id="file" accept=".json"></label></div>
+<dialog id="dlg"></dialog><nav id="nav"></nav><main id="main"></main><footer style="max-width:1100px;margin:auto;padding:16px;font-size:13px;color:var(--mute)">This product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
 <script>
 // Format: Title|year, separated by ";". A leading ? means optional.
 const L=s=>s.split(';');
@@ -74,42 +84,72 @@ const tabs={"Essentials":{"Don’t skip these":essentials.join(';')},"Watch orde
 
 const $=id=>document.getElementById(id),norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
 let seen={};try{seen=JSON.parse(localStorage.getItem('seen'))||{}}catch(e){}
-let tab="Essentials",db,art={};
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}));
-function progress(){const t=[...new Set(Object.values(tabs[tab]).join(';').split(';').map(x=>x.replace('?','').split('|')[0]))],n=t.filter(x=>seen[x]).length;$('fill').style.width=n/t.length*100+'%';$('count').textContent=say(`${n} of ${t.length} watched in ${tab}`,`${n} de ${t.length} vistas en ${tr(tab)}`)}
-function setArt(t,blob){art[norm(t)]=URL.createObjectURL(blob)}
-function save(t,f){setArt(t,f);try{db.transaction('p','readwrite').objectStore('p').put(f,norm(t))}catch(e){$('msg').textContent='Poster shown, but this browser could not save it.'}}
+let tab="Essentials",db,art={},hide=false;
+const ready=new Promise(res=>{try{const r=indexedDB.open('posters',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const c=e.target;c.classList.add('in');io.unobserve(c);c.load()}}));
+const titles=()=>[...new Set(Object.values(tabs[tab]).join(';').split(';').map(x=>x.replace('?','').split('|')[0]))];
+function progress(){const t=titles().filter(x=>x!="Avengers: Secret Wars"),n=t.filter(x=>seen[x]).length;$('fill').style.width=n/t.length*100+'%';$('count').textContent=say(`${n} of ${t.length} watched, ${t.length-n} left (${Math.round(n/t.length*100)}%)`,`${n} de ${t.length} vistas, faltan ${t.length-n} (${Math.round(n/t.length*100)}%)`)}
+function setArt(k,blob){if(art[k])URL.revokeObjectURL(art[k]);if(blob)art[k]=URL.createObjectURL(blob);else delete art[k]}
+async function save(t,f){const k=norm(t);if(f&&!f.type.startsWith('image/')){$('msg').textContent=say('That file is not an image.','Ese archivo no es una imagen.');return}
+ setArt(k,f);render();db=await ready;try{const o=db.transaction('p','readwrite');f?o.objectStore('p').put(f,k):o.objectStore('p').delete(k);o.onabort=fail}catch(e){fail()}}
+const fail=()=>$('msg').textContent=say('This browser could not save the poster change.','Este navegador no pudo guardar el cambio de póster.');
+function mark(t){seen[t]=!seen[t];try{localStorage.setItem('seen',JSON.stringify(seen))}catch(e){}render()}
 // Paste your TMDB API key between the quotes
 const TMDB_KEY='342524a01749d1117d481f4331119d95';
 const cache={};
-function tmdb(t,y,p){if(!TMDB_KEY)return;const q=t.replace(/ Season \d| \(\d+\)/,''),k=lang+t;
- cache[k]??=fetch(`https://api.themoviedb.org/3/search/${y=='Series'?'tv':'movie'}?api_key=${TMDB_KEY}&language=${say('en-US','es-MX')}&query=${encodeURIComponent(q)}${+y?'&year='+y:''}`).then(r=>r.json()).then(j=>j.results?.[0]?.poster_path).catch(()=>null);
- cache[k].then(path=>{if(!path||p.querySelector('img'))return;const im=new Image();im.alt=tr(t);im.onload=()=>p.querySelector('b').hidden=true;im.src='https://image.tmdb.org/t/p/w342'+path;p.prepend(im)})}
+const api=async(path,q)=>{const r=await fetch(`https://api.themoviedb.org/3/${path}?api_key=${TMDB_KEY}&${q}`);if(!r.ok)throw Error(r.status);return r.json()};
+function info(t,y){const k=lang+t;return cache[k]??=(async()=>{
+ try{const old=JSON.parse(localStorage.getItem('tm'+k));if(old&&Date.now()-old.at<6048e5)return old.d}catch(e){}
+ const tv=y=='Series',q=t.replace(/ Season \d| \(\d+\)/,''),n=norm(q);
+ const j=await api('search/'+(tv?'tv':'movie'),`query=${encodeURIComponent(q)}${+y?'&year='+y:''}`);
+ const ok=j.results.filter(r=>{const d=r.release_date||r.first_air_date||'';return tv?d>='2021':!+y||d.startsWith(y)});
+ const hit=ok.find(r=>norm(r.title||r.name)==n)||(!tv&&ok.find(r=>norm(r.title).includes(n)));
+ if(!hit)return null;
+ const d=await api((tv?'tv/':'movie/')+hit.id,'language='+say('en-US','es-MX'));
+ try{localStorage.setItem('tm'+k,JSON.stringify({at:Date.now(),d}))}catch(e){}
+ return d})().catch(e=>{delete cache[k];$('msg').textContent=say('Could not reach TMDB. Check your connection or API key.','No se pudo conectar con TMDB. Revisa tu conexión o tu clave.');return null})}
+const img=(path,t)=>{const i=new Image();i.alt=tr(t);i.loading='lazy';i.onerror=()=>i.remove();i.src=path[0]=='/'?'https://image.tmdb.org/t/p/w342'+path:path;return i};
+async function open_(t,y){const d=$('dlg');d.innerHTML='<h2></h2><div></div><p></p><button></button> <button></button> <button></button>';
+ d.querySelector('h2').textContent=tr(t);const [w,rm,x]=d.querySelectorAll('button'),p=d.querySelector('p'),box=d.querySelector('div');
+ w.textContent=seen[t]?say('Mark unwatched','Marcar como no vista'):say('Mark watched','Marcar como vista');w.onclick=()=>{mark(t);d.close()};
+ rm.textContent=say('Remove my poster','Quitar mi póster');rm.hidden=!art[norm(t)];rm.onclick=()=>{save(t,null);d.close()};
+ x.textContent=say('Close','Cerrar');x.onclick=()=>d.close();p.textContent=say('Loading…','Cargando…');d.showModal();
+ const m=TMDB_KEY?await info(t,y):null;if(d.querySelector('p')!=p)return;
+ const src=art[norm(t)]||m?.poster_path;if(src)box.append(img(src,t));
+ p.textContent=m?[m.release_date||m.first_air_date,m.runtime?m.runtime+' min':'',m.genres?.map(g=>g.name).join(', '),m.overview].filter(Boolean).join(' · '):say('No details available.','No hay detalles disponibles.')}
 function render(){
- $('main').innerHTML='';
+ $('main').innerHTML='';const q=norm($('q').value),ty=$('type').value,st=$('state').value;
  for(const[name,list]of Object.entries(tabs[tab])){
-  const h=document.createElement('h2');h.textContent=tr(name);const g=document.createElement('div');g.className='grid';$('main').append(h,g);
-  list.split(';').forEach((raw,i)=>{
-   const opt=raw[0]=='?',[t,y]=raw.replace('?','').split('|'),soon=t=="Avengers: Secret Wars";
-   const d=document.createElement('article');d.className='c'+(seen[t]?' seen':'');d.style.transitionDelay=(i%6)*60+'ms';
-   d.innerHTML=`<button class="p" style="--h:${[...t].reduce((a,c)=>a+c.charCodeAt(0)*7,0)%360}" aria-pressed="${!!seen[t]}"><b></b><span class="stamp">${say('Seen','Vista')}</span></button><div class="meta"><span>${soon?say('Coming 2027','Llega en 2027'):y=='Series'?say(y,'Serie'):y=='Special'?say(y,'Especial'):y}${opt?say(', optional',', opcional'):''}</span><label>${say('Poster','Póster')}<input type="file" accept="image/*"></label></div>`;
-   const p=d.querySelector('.p');p.querySelector('b').textContent=tr(t);
-   if(art[norm(t)]){const im=new Image();im.src=art[norm(t)];im.alt=tr(t);p.prepend(im);p.querySelector('b').hidden=true}else tmdb(t,y,p);
-   p.onclick=()=>{if(soon)return;seen[t]=!seen[t];try{localStorage.setItem('seen',JSON.stringify(seen))}catch(e){}
-    document.querySelectorAll('.c').forEach(c=>{if(c.dataset.t==t){c.classList.toggle('seen',seen[t]);c.querySelector('.p').setAttribute('aria-pressed',seen[t])}});progress()};
-   p.onpointermove=e=>{if(e.pointerType!='mouse')return;const r=p.getBoundingClientRect();p.style.transform=`rotateY(${(e.clientX-r.left)/r.width*18-9}deg) rotateX(${9-(e.clientY-r.top)/r.height*18}deg) scale(1.05)`};
-   p.onpointerleave=()=>p.style.transform='';
-   d.querySelector('input').onchange=e=>{if(e.target.files[0]){save(t,e.target.files[0]);render()}};
-   d.dataset.t=t;g.append(d);io.observe(d)});
+  const g=document.createElement('div');g.className='grid';let total=0,done=0;
+  list.split(';').forEach(raw=>{
+   const opt=raw[0]=='?',[t,y]=raw.replace('?','').split('|'),soon=t=="Avengers: Secret Wars";total+=!soon;done+=!!seen[t];
+   if(soon&&hide||!norm(t+tr(t)).includes(q)||ty&&(ty=='s')!=(y=='Series')||st&&(st=='w')!=!!seen[t])return;
+   const d=document.createElement('article');d.className='c'+(seen[t]?' seen':'');
+   d.innerHTML=`<button class="p" style="--h:${[...t].reduce((a,c)=>a+c.charCodeAt(0)*7,0)%360}"><b></b><span class="stamp">${say('Seen','Vista')}</span></button><div class="meta"><span>${soon?say('Coming 2027','Llega en 2027'):y=='Series'?say(y,'Serie'):y=='Special'?say(y,'Especial'):y}${opt?say(', optional',', opcional'):''}</span><label>${say('Poster','Póster')}<input type="file" accept="image/*"></label></div><button class="w" style="width:100%;min-height:44px"></button>`;
+   const p=d.querySelector('.p'),b=p.querySelector('b'),w=d.querySelector('.w');b.textContent=tr(t);
+   const show=src=>{const i=img(src,t);i.onload=()=>b.hidden=true;p.prepend(i)};
+   d.load=()=>{if(art[norm(t)])show(art[norm(t)]);else if(TMDB_KEY)info(t,y).then(m=>m?.poster_path&&show(m.poster_path))};
+   p.onclick=()=>open_(t,y);w.textContent=seen[t]?say('✓ Watched','✓ Vista'):say('Mark watched','Marcar vista');w.disabled=soon;w.onclick=()=>mark(t);
+   d.querySelector('input').onchange=e=>e.target.files[0]&&save(t,e.target.files[0]);
+   g.append(d);io.observe(d)});
+  if(g.children.length){const s=document.createElement('details'),h=document.createElement('summary');s.open=true;h.innerHTML='<h2 style="display:inline-block"></h2>';h.firstChild.textContent=`${tr(name)} · ${done}/${total}`;s.append(h,g);$('main').append(s)}
  }
+ if(!$('main').children.length)$('main').textContent=say('Nothing matches. Clear the search or filters.','No hay resultados. Borra la búsqueda o los filtros.');
  progress();
 }
-Object.keys(tabs).forEach(k=>{const b=document.createElement('button');b.dataset.k=k;b.setAttribute('aria-pressed',k==tab);b.onclick=()=>{if(k==tab)return;tab=k;[...$('nav').children].forEach(x=>x.setAttribute('aria-pressed',x==b));const w=$('wipe');w.classList.remove('go');void w.offsetWidth;w.classList.add('go');setTimeout(()=>{render();$('nav').scrollIntoView()},300)};$('nav').append(b)});
-$('bulk').onchange=e=>{const names=new Map();Object.values(tabs).forEach(s=>Object.values(s).join(';').split(';').forEach(x=>{const t=x.replace('?','').split('|')[0];names.set(norm(t),t);if(ES[t])names.set(norm(ES[t]),t)}));
- let n=0;for(const f of e.target.files){const t=names.get(norm(f.name.replace(/\.[^.]+$/,'')));if(t){save(t,f);n++}}
- $('msg').textContent=say(`Added ${n} of ${e.target.files.length} posters. Unmatched files can be added under each movie.`,`Se agregaron ${n} de ${e.target.files.length} pósters. Los demás se pueden agregar debajo de cada película.`);render()};
-function words(){document.documentElement.lang=lang;$('lang').textContent=say('Español','English');$('add').textContent=say('Add posters','Agregar pósters');$('msg').textContent=say('Name each image after its movie, like “Iron Man.jpg”.','Ponle a cada imagen el nombre de su película, como “Iron Man.jpg”.');[...$('nav').children].forEach(b=>b.textContent=tr(b.dataset.k));render()}
+function words(){document.documentElement.lang=lang;$('lang').textContent=say('Español','English');$('add').textContent=say('Add posters','Agregar pósters');$('msg').textContent='';
+ const opts=(id,a)=>{const v=$(id).value;$(id).innerHTML=a.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');$(id).value=v;$(id).setAttribute('aria-label',a[0][1])};
+ opts('type',[['',say('Movies and series','Películas y series')],['m',say('Movies','Películas')],['s',say('Series','Series')]]);
+ opts('state',[['',say('Watched or not','Vistas y no vistas')],['w',say('Watched','Vistas')],['u',say('Unwatched','No vistas')]]);
+ $('q').placeholder=say('Search','Buscar');$('q').setAttribute('aria-label',$('q').placeholder);
+ $('future').textContent=hide?say('Show upcoming','Mostrar estrenos futuros'):say('Hide upcoming','Ocultar estrenos futuros');
+ $('exp').textContent=say('Export progress','Exportar progreso');$('imp').textContent=say('Import progress','Importar progreso');
+ [...$('nav').children].forEach(b=>b.textContent=tr(b.dataset.k));render()}
+$('q').oninput=$('type').onchange=$('state').onchange=render;
+$('future').onclick=()=>{hide=!hide;words()};
+$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({seen})]));a.download='marvel-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('file').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text()).seen;if(!d||Array.isArray(d)||!Object.values(d).every(v=>typeof v=='boolean'))throw 0;seen=d;localStorage.setItem('seen',JSON.stringify(d));render()}catch(x){$('msg').textContent=say('That is not a valid progress file.','Ese no es un archivo de progreso válido.')}e.target.value=''};
 $('lang').onclick=()=>{lang=say('es','en');try{localStorage.setItem('lang',lang)}catch(e){}words()};
 words();
-try{const r=indexedDB.open('posters',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>{db=r.result;const c=db.transaction('p').objectStore('p').openCursor();c.onsuccess=()=>{const x=c.result;if(x){art[x.key]=URL.createObjectURL(x.value);x.continue()}else render()}}}catch(e){}
+ready.then(d=>{if(!d)return fail();const c=d.transaction('p').objectStore('p').openCursor();c.onsuccess=()=>{const x=c.result;if(x){if(!art[x.key])setArt(x.key,x.value);x.continue()}else render()}});
 </script></body></html>
