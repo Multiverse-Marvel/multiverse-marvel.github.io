@@ -47,16 +47,33 @@ input[type=search],select{font:16px Barlow,sans-serif;color:var(--ink);backgroun
 :focus-visible{outline:3px solid var(--gold)}
 dialog{margin:auto;width:min(92vw,460px);max-height:88vh;background:var(--card);color:var(--ink);border:2px solid var(--red);padding:18px}
 dialog::backdrop{background:#000b}dialog img{width:150px;display:block}dialog p{margin:8px 0}
+#hero{min-height:88vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:18px;padding:24px;color:#fff;background:radial-gradient(circle at 50% 30%,#7a0d20,#0a0f24 55%,#000)}
+#hero h2{font:clamp(48px,13vw,120px)/1.05 Anton,sans-serif;animation:slam 1.2s 1s both}#hero .btn{background:var(--red);color:#fff;min-height:48px}
+.fx{position:absolute;inset:0;overflow:hidden;pointer-events:none}.fx i{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--a,#ffc53d);box-shadow:0 0 12px var(--a,#ffc53d);bottom:-10px;animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-110vh);opacity:0}}
+.grid.tl{display:flex;flex-direction:column;gap:22px;position:relative;padding-left:26px}.tl:before{content:"";position:absolute;left:6px;top:0;bottom:0;width:4px;background:linear-gradient(var(--red),var(--gold));box-shadow:0 0 14px var(--red)}
+.tl .c{position:relative;width:min(100%,230px)}.tl .c:before{content:"";position:absolute;top:30px;right:100%;width:18px;height:3px;background:var(--gold)}
+@media(min-width:700px){.grid.tl{padding:0}.tl:before{left:calc(50% - 2px)}.tl .c{margin-right:calc(50% + 30px);align-self:flex-end}.tl .c:nth-child(even){margin:0 0 0 calc(50% + 30px);align-self:flex-start}.tl .c:before{left:100%;right:auto;width:30px}.tl .c:nth-child(even):before{left:auto;right:100%}}
+.why{font-size:14px;margin:4px 0}
+dialog.movie{width:100vw;max-width:100vw;height:100%;max-height:100%;border:0;padding:0;color:#fff;background:#05060d;animation:slam .5s}
+.bg{position:sticky;top:0;height:100%;margin-bottom:-100vh;min-height:100vh;background:radial-gradient(circle at 50% 25%,var(--a),transparent 65%);animation:pulse 4s infinite alternate}
+@keyframes pulse{to{opacity:.45;transform:scale(1.15)}}
+.portal .bg{background:repeating-radial-gradient(circle at 50% 30%,transparent 0 30px,var(--a) 34px,transparent 40px)}
+.web .bg{background:repeating-conic-gradient(from 0deg at 50% 0,#fff3 0 .4deg,transparent .5deg 12deg),radial-gradient(circle,#c1122f,#0b1f6b 70%)}
+.tva .bg{background:repeating-linear-gradient(115deg,transparent 0 60px,var(--a) 62px,transparent 66px)}
+.story{position:relative;max-width:560px;margin:auto;padding:24px}.story section{min-height:45vh;opacity:0;transform:translateY(50px);transition:.8s}.story section.in{opacity:1;transform:none}
+.story h2{font-size:clamp(40px,11vw,76px);line-height:1.1}.story img{width:min(70%,260px)}.story button{margin:4px}
 </style></head><body>
 <div class="wipe" id="intro"></div><div class="wipe" id="wipe"></div>
-<header><button id="lang" style="float:right"></button><h1 style="clear:both">The Sacred Timeline</h1>
+<div id="hero" style="position:relative"><div class="fx"></div><h2>Road to Secret Wars</h2><p id="intro2"></p><p id="count2"></p><button class="btn" id="enter"></button><small>v3.0</small></div>
+<header id="start"><button id="lang" style="float:right"></button><h1 style="clear:both">The Sacred Timeline</h1>
 <div class="bar"><i id="fill"></i></div><p id="count"></p>
 <p style="margin-top:10px"><label class="btn"><span id="add">Add posters</span><input type="file" id="bulk" accept="image/*" multiple></label></p>
 <p id="msg" style="color:var(--mute);font-size:14px;margin-top:8px">Name each image after its movie, like “Iron Man.jpg”.</p></header>
 <div style="max-width:1100px;margin:auto;padding:0 16px" class="tools">
 <input type="search" id="q"><select id="type"></select><select id="state"></select>
 <button id="future"></button><button id="exp"></button><label class="btn"><span id="imp"></span><input type="file" id="file" accept=".json"></label></div>
-<dialog id="dlg"></dialog><nav id="nav"></nav><main id="main"></main><footer style="max-width:1100px;margin:auto;padding:16px;font-size:13px;color:var(--mute)">This product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
+<dialog id="dlg"></dialog><nav id="nav"></nav><main id="main"></main><p style="text-align:center;font-size:13px">v3.0</p><footer style="max-width:1100px;margin:auto;padding:16px;font-size:13px;color:var(--mute)">This product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
 <script>
 // Format: Title|year, separated by ";". A leading ? means optional.
 const L=s=>s.split(';');
@@ -80,11 +97,23 @@ const ES={"Essentials":"Imprescindibles","Watch order":"Orden para verlas","All 
 let lang='en';try{lang=localStorage.getItem('lang')||'en'}catch(e){}
 const tr=s=>lang=='es'&&ES[s]||s,say=(en,es)=>lang=='es'?es:en;
 // Add new tabs here
-const tabs={"Essentials":{"Don’t skip these":essentials.join(';')},"Watch order":order,"All movies":all};
+const tabs={"Timeline":{},"Essentials":{},"Watch order":order,"All movies":all};
 
+const timeline={"Before the Avengers":"Captain America: The First Avenger|2011;Captain Marvel|2019;Iron Man|2008;Iron Man 2|2010;The Incredible Hulk|2008;Thor|2011;The Avengers|2012",
+"Infinity Saga":"Thor: The Dark World|2013;Iron Man 3|2013;Captain America: The Winter Soldier|2014;Guardians of the Galaxy|2014;Guardians of the Galaxy Vol. 2|2017;Avengers: Age of Ultron|2015;Ant-Man|2015;Captain America: Civil War|2016;Black Widow|2021;Black Panther|2018;Spider-Man: Homecoming|2017;Doctor Strange|2016;Thor: Ragnarok|2017;Ant-Man and the Wasp|2018;Avengers: Infinity War|2018;Avengers: Endgame|2019",
+"Multiverse Saga":"Loki Season 1|Series;Loki Season 2|Series;WandaVision|Series;Shang-Chi|2021;The Falcon and the Winter Soldier|Series;Spider-Man: Far From Home|2019;Eternals|2021;Spider-Man: No Way Home|2021;Doctor Strange in the Multiverse of Madness|2022;Hawkeye|Series;Moon Knight|Series;Black Panther: Wakanda Forever|2022;Echo|Series;Ms. Marvel|Series;Thor: Love and Thunder|2022;Guardians of the Galaxy Holiday Special|Special;Ant-Man and the Wasp: Quantumania|2023;Guardians of the Galaxy Vol. 3|2023;Secret Invasion|Series;The Marvels|2023",
+"Road to Secret Wars":"Deadpool & Wolverine|2024;Agatha All Along|Series;Captain America: Brave New World|2025;Thunderbolts*|2025;The Fantastic Four: First Steps|2025;Wonder Man|Series;Spider-Man: Brand New Day|2026;Avengers: Doomsday|2026;Avengers: Secret Wars|2027"};
+const WHY={"Iron Man":["Starts the MCU and introduces Tony Stark.","Inicia el UCM y presenta a Tony Stark."],"The Avengers":["The first team-up.","La primera reunión del equipo."],"Captain America: The Winter Soldier":["S.H.I.E.L.D. falls and Bucky returns.","Cae S.H.I.E.L.D. y regresa Bucky."],"Guardians of the Galaxy":["Introduces the Guardians.","Presenta a los Guardianes."],"Avengers: Age of Ultron":["Introduces Wanda and Vision.","Presenta a Wanda y Vision."],"Captain America: Civil War":["The team splits; Spider-Man and Black Panther join.","El equipo se divide; llegan Spider-Man y Black Panther."],"Doctor Strange":["Introduces Strange and the mystic arts.","Presenta a Strange y las artes místicas."],"Thor: Ragnarok":["Leads directly into Infinity War.","Lleva directo a Infinity War."],"Avengers: Infinity War":["Thanos gathers the Infinity Stones.","Thanos reúne las Gemas del Infinito."],"Avengers: Endgame":["Ends the Infinity Saga.","Cierra la Saga del Infinito."],"WandaVision":["Wanda becomes the Scarlet Witch.","Wanda se convierte en la Bruja Escarlata."],"Loki Season 1":["Introduces the TVA, variants and the branching multiverse.","Presenta la TVA, las variantes y el multiverso."],"Loki Season 2":["Loki takes charge of the timelines.","Loki toma el control de las líneas temporales."],"Spider-Man: No Way Home":["Other universes cross over.","Se cruzan otros universos."],"Doctor Strange in the Multiverse of Madness":["Explains incursions: universes colliding.","Explica las incursiones: universos que chocan."],"Guardians of the Galaxy Vol. 3":["Concludes this Guardians team’s story.","Cierra la historia de este equipo."],"Deadpool & Wolverine":["Connects Fox’s mutants to the MCU.","Conecta a los mutantes de Fox con el UCM."],"Thunderbolts*":["Introduces the New Avengers.","Presenta a los Nuevos Vengadores."],"The Fantastic Four: First Steps":["Introduces the team, from another universe.","Presenta al equipo, de otro universo."],"Avengers: Doomsday":["Doctor Doom arrives; leads into Secret Wars.","Llega Doctor Doom; lleva a Secret Wars."],"X-Men":["Meet mutants who return in Doomsday.","Conoce mutantes que regresan en Doomsday."],"X2":["More of the team that returns in Doomsday.","Más del equipo que regresa en Doomsday."]};
+const why=t=>WHY[t]?WHY[t][lang=='es'?1:0]:'';
+const essentialTabs={"Must watch":"Iron Man|2008;The Avengers|2012;Captain America: Civil War|2016;Avengers: Infinity War|2018;Avengers: Endgame|2019;Loki Season 1|Series;Loki Season 2|Series;Thunderbolts*|2025;The Fantastic Four: First Steps|2025;Avengers: Doomsday|2026",
+"Multiverse essentials":"Spider-Man: No Way Home|2021;Doctor Strange in the Multiverse of Madness|2022;Deadpool & Wolverine|2024;X-Men|2000;X2|2003",
+"Highly recommended":"Captain America: The Winter Soldier|2014;Guardians of the Galaxy|2014;Avengers: Age of Ultron|2015;Doctor Strange|2016;Thor: Ragnarok|2017;WandaVision|Series;Guardians of the Galaxy Vol. 3|2023",
+"Optional":"?Eternals|2021;?Moon Knight|Series;?Secret Invasion|Series;?Echo|Series"};
+Object.assign(ES,{"Timeline":"Cronología","Before the Avengers":"Antes de los Vengadores","Infinity Saga":"Saga del Infinito","Multiverse Saga":"Saga del Multiverso","Road to Secret Wars":"Camino a Secret Wars","Must watch":"Obligatorias","Multiverse essentials":"Claves del multiverso","Highly recommended":"Muy recomendadas","Optional":"Opcionales"});
 const $=id=>document.getElementById(id),norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
 let seen={};try{seen=JSON.parse(localStorage.getItem('seen'))||{}}catch(e){}
-let tab="Essentials",db,art={},hide=false;
+tabs.Essentials=essentialTabs;tabs.Timeline=timeline;
+let tab="Timeline",db,art={},hide=false;
 const ready=new Promise(res=>{try{const r=indexedDB.open('posters',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const c=e.target;c.classList.add('in');io.unobserve(c);c.load()}}));
 const titles=()=>[...new Set(Object.values(tabs[tab]).join(';').split(';').map(x=>x.replace('?','').split('|')[0]))];
@@ -99,28 +128,40 @@ const TMDB_KEY='342524a01749d1117d481f4331119d95';
 const cache={};
 const api=async(path,q)=>{const r=await fetch(`https://api.themoviedb.org/3/${path}?api_key=${TMDB_KEY}&${q}`);if(!r.ok)throw Error(r.status);return r.json()};
 function info(t,y){const k=lang+t;return cache[k]??=(async()=>{
- try{const old=JSON.parse(localStorage.getItem('tm'+k));if(old&&Date.now()-old.at<6048e5)return old.d}catch(e){}
+ try{const old=JSON.parse(localStorage.getItem('tm3'+k));if(old&&Date.now()-old.at<6048e5)return old.d}catch(e){}
  const tv=y=='Series',q=t.replace(/ Season \d| \(\d+\)/,''),n=norm(q);
  const j=await api('search/'+(tv?'tv':'movie'),`query=${encodeURIComponent(q)}${+y?'&year='+y:''}`);
  const ok=j.results.filter(r=>{const d=r.release_date||r.first_air_date||'';return tv?d>='2021':!+y||d.startsWith(y)});
  const hit=ok.find(r=>norm(r.title||r.name)==n)||(!tv&&ok.find(r=>norm(r.title).includes(n)));
  if(!hit)return null;
- const d=await api((tv?'tv/':'movie/')+hit.id,'language='+say('en-US','es-MX'));
- try{localStorage.setItem('tm'+k,JSON.stringify({at:Date.now(),d}))}catch(e){}
+ const d=await api((tv?'tv/':'movie/')+hit.id,'append_to_response=credits&language='+say('en-US','es-MX'));
+ try{localStorage.setItem('tm3'+k,JSON.stringify({at:Date.now(),d}))}catch(e){}
  return d})().catch(e=>{delete cache[k];$('msg').textContent=say('Could not reach TMDB. Check your connection or API key.','No se pudo conectar con TMDB. Revisa tu conexión o tu clave.');return null})}
 const img=(path,t)=>{const i=new Image();i.alt=tr(t);i.loading='lazy';i.onerror=()=>i.remove();i.src=path[0]=='/'?'https://image.tmdb.org/t/p/w342'+path:path;return i};
-async function open_(t,y){const d=$('dlg');d.innerHTML='<h2></h2><div></div><p></p><button></button> <button></button> <button></button>';
- d.querySelector('h2').textContent=tr(t);const [w,rm,x]=d.querySelectorAll('button'),p=d.querySelector('p'),box=d.querySelector('div');
- w.textContent=seen[t]?say('Mark unwatched','Marcar como no vista'):say('Mark watched','Marcar como vista');w.onclick=()=>{mark(t);d.close()};
- rm.textContent=say('Remove my poster','Quitar mi póster');rm.hidden=!art[norm(t)];rm.onclick=()=>{save(t,null);d.close()};
- x.textContent=say('Close','Cerrar');x.onclick=()=>d.close();p.textContent=say('Loading…','Cargando…');d.showModal();
- const m=TMDB_KEY?await info(t,y):null;if(d.querySelector('p')!=p)return;
- const src=art[norm(t)]||m?.poster_path;if(src)box.append(img(src,t));
- p.textContent=m?[m.release_date||m.first_air_date,m.runtime?m.runtime+' min':'',m.genres?.map(g=>g.name).join(', '),m.overview].filter(Boolean).join(' · '):say('No details available.','No hay detalles disponibles.')}
+const THEMES=[[/Doomsday|Secret Wars/,'#0f9d4a'],[/Infinity War/,'#7b2fbf'],[/Endgame/,'#c99a2e'],[/Multiverse of Madness|Doctor Strange/,'#e8720c','portal'],[/Spider/,'#c1122f','web'],[/Loki/,'#c87a1e','tva'],[/Fantastic/,'#1e9bd7','portal'],[/X-Men|X2/,'#1d4ed8'],[/Iron Man|Deadpool/,'#b3121b'],[/Guardians/,'#c026a3'],[/Wanda|Agatha/,'#a30f2d','portal'],[/Black Panther/,'#5b2a9d']];
+const reveal=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('in')));
+const particles=(el,n)=>{for(let i=0;i<n;i++){const p=document.createElement('i');p.style.cssText=`left:${Math.random()*100}%;animation-duration:${5+Math.random()*8}s;animation-delay:${-Math.random()*10}s`;el.append(p)}};
+async function open_(t,y){const d=$('dlg'),th=THEMES.find(x=>x[0].test(t))||[0,`hsl(${[...t].reduce((a,c)=>a+c.charCodeAt(0)*7,0)%360} 70% 38%)`];
+ d.className='movie '+(th[2]||'');d.style.setProperty('--a',th[1]);
+ d.innerHTML='<div class="bg"><div class="fx"></div></div><div class="story"><button class="btn back"></button><section><h2></h2><p class="why"></p></section><section class="info"></section><section><p class="ov"></p><p class="cast"></p></section><section class="nav"></section></div>';
+ const q=c=>d.querySelector(c),list=Object.values(timeline).join(';').split(';').map(x=>x.split('|')),at=list.findIndex(x=>x[0]==t);
+ particles(q('.fx'),24);q('h2').textContent=tr(t);q('.why').textContent=why(t);
+ q('.back').textContent=say('← Back','← Volver');q('.back').onclick=()=>d.close();
+ const btn=(label,fn)=>{const b=document.createElement('button');b.className='btn';b.textContent=label;b.onclick=fn;q('.nav').append(b)};
+ if(at>=0){q('.nav').append(say(`Story position ${at+1} of ${list.length} (approximate)`,`Posición en la historia: ${at+1} de ${list.length} (aproximada)`),document.createElement('br'))}
+ if(t!="Avengers: Secret Wars")btn(seen[t]?say('✓ Watched','✓ Vista'):say('Mark watched','Marcar vista'),()=>{mark(t);open_(t,y)});
+ if(art[norm(t)])btn(say('Remove my poster','Quitar mi póster'),()=>{save(t,null);d.close()});
+ if(at>0)btn('‹ '+tr(list[at-1][0]),()=>open_(...list[at-1]));
+ if(at>=0&&list[at+1])btn(tr(list[at+1][0])+' ›',()=>open_(...list[at+1]));
+ if(!d.open)d.showModal();d.scrollTop=0;d.querySelectorAll('section').forEach(x=>reveal.observe(x));
+ const h=q('h2'),m=TMDB_KEY?await info(t,y):null;if(q('h2')!=h)return;
+ const src=art[norm(t)]||m?.poster_path;if(src)q('.info').append(img(src,t));
+ const p=document.createElement('p');p.textContent=m?[m.release_date||m.first_air_date,m.runtime?m.runtime+' min':'',m.genres?.map(g=>g.name).join(', ')].filter(Boolean).join(' · '):say('No details available.','No hay detalles disponibles.');q('.info').append(p);
+ q('.ov').textContent=m?.overview||'';const c=m?.credits?.cast?.slice(0,6).map(a=>a.character).filter(Boolean);q('.cast').textContent=c?.length?say('Characters: ','Personajes: ')+c.join(', '):''}
 function render(){
  $('main').innerHTML='';const q=norm($('q').value),ty=$('type').value,st=$('state').value;
  for(const[name,list]of Object.entries(tabs[tab])){
-  const g=document.createElement('div');g.className='grid';let total=0,done=0;
+  const g=document.createElement('div');g.className='grid'+(tab=='Timeline'?' tl':'');let total=0,done=0;
   list.split(';').forEach(raw=>{
    const opt=raw[0]=='?',[t,y]=raw.replace('?','').split('|'),soon=t=="Avengers: Secret Wars";total+=!soon;done+=!!seen[t];
    if(soon&&hide||!norm(t+tr(t)).includes(q)||ty&&(ty=='s')!=(y=='Series')||st&&(st=='w')!=!!seen[t])return;
@@ -131,7 +172,7 @@ function render(){
    d.load=()=>{if(art[norm(t)])show(art[norm(t)]);else if(TMDB_KEY)info(t,y).then(m=>m?.poster_path&&show(m.poster_path))};
    p.onclick=()=>open_(t,y);w.textContent=seen[t]?say('✓ Watched','✓ Vista'):say('Mark watched','Marcar vista');w.disabled=soon;w.onclick=()=>mark(t);
    d.querySelector('input').onchange=e=>e.target.files[0]&&save(t,e.target.files[0]);
-   g.append(d);io.observe(d)});
+   if(tab=='Essentials'&&why(t)){const n=document.createElement('p');n.className='why';n.textContent=why(t);d.append(n)}g.append(d);io.observe(d)});
   if(g.children.length){const s=document.createElement('details'),h=document.createElement('summary');s.open=true;h.innerHTML='<h2 style="display:inline-block"></h2>';h.firstChild.textContent=`${tr(name)} · ${done}/${total}`;s.append(h,g);$('main').append(s)}
  }
  if(!$('main').children.length)$('main').textContent=say('Nothing matches. Clear the search or filters.','No hay resultados. Borra la búsqueda o los filtros.');
@@ -144,12 +185,18 @@ function words(){document.documentElement.lang=lang;$('lang').textContent=say('E
  $('q').placeholder=say('Search','Buscar');$('q').setAttribute('aria-label',$('q').placeholder);
  $('future').textContent=hide?say('Show upcoming','Mostrar estrenos futuros'):say('Hide upcoming','Ocultar estrenos futuros');
  $('exp').textContent=say('Export progress','Exportar progreso');$('imp').textContent=say('Import progress','Importar progreso');
+ const left=Math.max(0,Math.ceil((new Date(2027,11,17)-Date.now())/864e5));$('intro2').textContent=say('Your journey through the Marvel Multiverse.','Tu viaje por el Multiverso de Marvel.');$('count2').textContent=say(`${left} days until Avengers: Secret Wars (Dec 17, 2027)`,`Faltan ${left} días para Avengers: Secret Wars (17 dic 2027)`);$('enter').textContent=say('Enter the Multiverse','Entrar al Multiverso');
  [...$('nav').children].forEach(b=>b.textContent=tr(b.dataset.k));render()}
 $('q').oninput=$('type').onchange=$('state').onchange=render;
 $('future').onclick=()=>{hide=!hide;words()};
 $('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({seen})]));a.download='marvel-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 $('file').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text()).seen;if(!d||Array.isArray(d)||!Object.values(d).every(v=>typeof v=='boolean'))throw 0;seen=d;localStorage.setItem('seen',JSON.stringify(d));render()}catch(x){$('msg').textContent=say('That is not a valid progress file.','Ese no es un archivo de progreso válido.')}e.target.value=''};
 $('lang').onclick=()=>{lang=say('es','en');try{localStorage.setItem('lang',lang)}catch(e){}words()};
+Object.keys(tabs).forEach(k=>{const b=document.createElement('button');b.dataset.k=k;b.setAttribute('aria-pressed',k==tab);b.onclick=()=>{if(k==tab)return;tab=k;[...$('nav').children].forEach(x=>x.setAttribute('aria-pressed',x==b));const w=$('wipe');w.classList.remove('go');void w.offsetWidth;w.classList.add('go');setTimeout(()=>{render();$('nav').scrollIntoView()},300)};$('nav').append(b)});
+$('bulk').onchange=async e=>{const names=new Map();Object.values(tabs).forEach(x=>Object.values(x).join(';').split(';').forEach(v=>{const t=v.replace('?','').split('|')[0];names.set(norm(t),t);if(ES[t])names.set(norm(ES[t]),t)}));
+ const files=[...e.target.files];let n=0;for(const f of files){const t=names.get(norm(f.name.replace(/\.[^.]+$/,'')));if(t){await save(t,f);n++}}
+ $('msg').textContent=say(`Added ${n} of ${files.length} posters.`,`Se agregaron ${n} de ${files.length} pósters.`);e.target.value=''};
+particles(document.querySelector('#hero .fx'),30);$('enter').onclick=()=>$('start').scrollIntoView({behavior:'smooth'});
 words();
 ready.then(d=>{if(!d)return fail();const c=d.transaction('p').objectStore('p').openCursor();c.onsuccess=()=>{const x=c.result;if(x){if(!art[x.key])setArt(x.key,x.value);x.continue()}else render()}});
 </script></body></html>
